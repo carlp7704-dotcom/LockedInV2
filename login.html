@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LockedIn | Secure Login</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="navbar-brand" href="index.html">
+    <div class="brand-icon">LI</div>
+    <div>
+      <div class="brand-name">Locked In</div>
+      <div class="brand-sub">Security System Demo</div>
+    </div>
+  </a>
+  <ul class="navbar-links">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="features.html">Platform</a></li>
+    <li><a href="register.html">Create Account</a></li>
+    <li><a href="login.html" class="active">Sign In</a></li>
+  </ul>
+</nav>
+
+<div class="page-wrap">
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="auth-header">
+      <div class="brand-icon" style="width:40px;height:40px;font-size:13px;margin:0 auto 1rem;">LI</div>
+      <h2>Secure Login</h2>
+      <p id="stepDesc">Authenticate to access the platform</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="flex gap-1 mb-2" style="justify-content:center;">
+      <div class="step-dot" id="dot1" style="width:8px;height:8px;border-radius:50%;background:var(--green);transition:0.2s;"></div>
+      <div class="step-dot" id="dot2" style="width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:0.2s;"></div>
+      <div class="step-dot" id="dot3" style="width:8px;height:8px;border-radius:50%;background:var(--border-bright);transition:0.2s;"></div>
+    </div>
+
+    <div class="card">
+
+      <!-- STEP 1: Credentials + CAPTCHA -->
+      <div id="step1" class="auth-step">
+        <div class="card-title">Step 1 — Identity Check</div>
+        <div id="alertBox1"></div>
+
+        <div class="form-group">
+          <label class="form-label">Username or Email</label>
+          <input type="text" id="loginId" class="form-control" placeholder="username or email" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input type="password" id="password" class="form-control" placeholder="••••••••" />
+            <span class="input-icon" id="togglePwd">👁</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Security Check</label>
+          <div class="captcha-box">
+            <div class="captcha-question" id="captchaQ">—</div>
+            <input type="text" class="captcha-input" id="captchaAns" placeholder="?" />
+            <button class="captcha-refresh" id="captchaRefresh" title="Refresh">↻</button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-full" id="loginBtn">Initiate Secure Login</button>
+
+        <div class="divider"></div>
+        <p class="text-center" style="font-family:var(--font-mono);font-size:12px;color:var(--text-2)">
+          No clearance? <a href="register.html" class="text-green" style="text-decoration:none;">Register</a>
+          &nbsp;&nbsp;·&nbsp;&nbsp;
+          <a href="forgot-password.html" class="text-green" style="text-decoration:none;">Forgot Password?</a>
+        </p>
+      </div>
+
+      <!-- STEP 2: Security Question -->
+      <div id="step2" class="auth-step hidden">
+        <div class="card-title">Step 2 — Security Question</div>
+        <div id="alertBox2"></div>
+        <p style="font-family:var(--font-mono);font-size:12px;color:var(--text-2);margin-bottom:1rem;">Answer your security question to continue.</p>
+
+        <div class="form-group">
+          <label class="form-label">Security Question</label>
+          <div id="secQuestionDisplay" class="form-control" style="background:var(--bg-3);color:var(--text-1);cursor:default;pointer-events:none;min-height:44px;display:flex;align-items:center;"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your Answer</label>
+          <input type="text" id="secAnswer" class="form-control" placeholder="Enter your answer" />
+        </div>
+
+        <button class="btn btn-primary w-full" id="verifySecBtn">Verify Answer</button>
+      </div>
+
+      <!-- STEP 3: OTP -->
+      <div id="step3" class="auth-step hidden">
+        <div class="card-title">Step 3 — OTP Verification</div>
+        <div id="alertBox3"></div>
+        <p style="font-family:var(--font-mono);font-size:12px;color:var(--text-2);margin-bottom:1.5rem;">A One-Time Password has been sent to your email.</p>
+
+        <div class="form-group">
+          <label class="form-label">Enter 6-Digit OTP</label>
+          <div class="otp-inputs" id="otpInputs">
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+            <input class="otp-digit" maxlength="1" type="text" inputmode="numeric" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-full mt-2" id="verifyOtpBtn">Verify Identity</button>
+        <p class="text-center mt-1" style="font-family:var(--font-mono);font-size:12px;color:var(--text-2)">
+          Didn't receive a code? <span id="resendOtp" class="text-green" style="cursor:pointer;text-decoration:underline;">Resend OTP</span>
+          <span id="resendTimer" class="text-dim" style="display:none;"> (wait <span id="timerCount">60</span>s)</span>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<!-- EmailJS -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script src="assets/js/firebase-config.js"></script>
+<script>
+  initFirebase();
+  requireGuest();
+
+  // ── State ──
+  let currentUser = null;
+  let userData = null;
+  let currentOTP = null;
+  let captchaData = null;
+  let resendTimer = null;
+
+  // ── CAPTCHA ──
+  function refreshCaptcha() {
+    captchaData = generateCaptcha();
+    document.getElementById('captchaQ').textContent = captchaData.question + ' = ?';
+    document.getElementById('captchaAns').value = '';
+  }
+  refreshCaptcha();
+  document.getElementById('captchaRefresh').addEventListener('click', refreshCaptcha);
+
+  // ── Password toggle ──
+  document.getElementById('togglePwd').addEventListener('click', () => {
+    const p = document.getElementById('password');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  });
+
+  // ── Step navigation ──
+  function goStep(n) {
+    [1,2,3].forEach(i => {
+      document.getElementById(`step${i}`).classList.toggle('hidden', i !== n);
+      document.getElementById(`dot${i}`).style.background = i <= n ? 'var(--green)' : 'var(--border-bright)';
+    });
+    const descs = ['Authenticate to access the platform', 'Answer your security question', 'Enter the OTP sent to your email'];
+    document.getElementById('stepDesc').textContent = descs[n-1];
+  }
+
+  // ── OTP digit input auto-advance ──
+  document.querySelectorAll('.otp-digit').forEach((inp, idx, all) => {
+    inp.addEventListener('input', (e) => {
+      inp.value = inp.value.replace(/\D/g, '').slice(-1);
+      if (inp.value && idx < all.length - 1) all[idx+1].focus();
+    });
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Backspace' && !inp.value && idx > 0) all[idx-1].focus();
+    });
+    inp.addEventListener('paste', (e) => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'').slice(0,6);
+      [...all].forEach((d, i) => { d.value = text[i] || ''; });
+      if (text.length >= 6) all[5].focus();
+    });
+  });
+
+  function getOTPValue() {
+    return [...document.querySelectorAll('.otp-digit')].map(d => d.value).join('');
+  }
+
+  // ── START RESEND TIMER ──
+  function startResendTimer() {
+    const resendBtn = document.getElementById('resendOtp');
+    const timerEl = document.getElementById('resendTimer');
+    const countEl = document.getElementById('timerCount');
+    resendBtn.style.display = 'none';
+    timerEl.style.display = 'inline';
+    let sec = 60;
+    countEl.textContent = sec;
+    resendTimer = setInterval(() => {
+      sec--;
+      countEl.textContent = sec;
+      if (sec <= 0) {
+        clearInterval(resendTimer);
+        timerEl.style.display = 'none';
+        resendBtn.style.display = 'inline';
+      }
+    }, 1000);
+  }
+
+  // ── STEP 1: Login ──
+  document.getElementById('loginBtn').addEventListener('click', async () => {
+    const loginId = document.getElementById('loginId').value.trim();
+    const password = document.getElementById('password').value;
+    const captchaAns = document.getElementById('captchaAns').value.trim();
+    const btn = document.getElementById('loginBtn');
+    const alert1 = document.getElementById('alertBox1');
+
+    if (!loginId || !password) return showAlert(alert1, 'Username/email and password are required.', 'error');
+    if (!captchaAns) return showAlert(alert1, 'Please complete the security check.', 'error');
+    if (parseInt(captchaAns) !== captchaData.answer) {
+      refreshCaptcha();
+      return showAlert(alert1, 'Incorrect security check answer. Try again.', 'error');
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Authenticating...';
+
+    try {
+      // Resolve email from username if needed
+      let email = loginId;
+      if (!loginId.includes('@')) {
+        const snap = await db.collection('users')
+          .where('username', '==', loginId.toLowerCase()).get();
+        if (snap.empty) {
+          showAlert(alert1, 'Username not found.', 'error');
+          btn.disabled = false; btn.textContent = 'Initiate Secure Login';
+          return;
+        }
+        email = snap.docs[0].data().email;
+      }
+
+      const cred = await auth.signInWithEmailAndPassword(email, password);
+      currentUser = cred.user;
+
+      // Load user data
+      const doc = await db.collection('users').doc(currentUser.uid).get();
+      userData = doc.data();
+
+      // Check lock
+      if (userData.locked) {
+        await auth.signOut();
+        showAlert(alert1, 'Account locked. Contact an administrator.', 'error');
+        btn.disabled = false; btn.textContent = 'Initiate Secure Login';
+        return;
+      }
+
+      // Reset login attempts
+      await db.collection('users').doc(currentUser.uid).update({ loginAttempts: 0 });
+
+      // Check if security question is set
+      if (userData.securityQuestion && userData.securityAnswer) {
+        document.getElementById('secQuestionDisplay').textContent = userData.securityQuestion;
+        goStep(2);
+      } else if (userData.otpEnabled !== false) {
+        // Skip to OTP
+        await sendOTP();
+        goStep(3);
+      } else {
+        await completeLogin();
+      }
+
+    } catch (err) {
+      let msg = 'Invalid credentials.';
+      if (err.code === 'auth/too-many-requests') msg = 'Too many attempts. Try again later.';
+      if (err.code === 'auth/user-not-found') msg = 'No account with that email.';
+      // Increment login attempts
+      if (currentUser) {
+        const attempts = (userData?.loginAttempts || 0) + 1;
+        await db.collection('users').doc(currentUser.uid).update({ loginAttempts: attempts });
+        if (attempts >= 5) {
+          await db.collection('users').doc(currentUser.uid).update({ locked: true });
+          await logAuditEvent(currentUser.uid, 'ACCOUNT_LOCKED', 'Too many failed attempts');
+          msg = 'Account locked due to too many failed attempts.';
+        }
+      }
+      showAlert(alert1, msg, 'error');
+      refreshCaptcha();
+      btn.disabled = false;
+      btn.textContent = 'Initiate Secure Login';
+    }
+  });
+
+  // ── STEP 2: Security Question ──
+  document.getElementById('verifySecBtn').addEventListener('click', async () => {
+    const answer = document.getElementById('secAnswer').value.trim().toLowerCase();
+    const btn = document.getElementById('verifySecBtn');
+    const alert2 = document.getElementById('alertBox2');
+
+    if (!answer) return showAlert(alert2, 'Please enter your answer.', 'error');
+
+    if (answer !== userData.securityAnswer) {
+      await logAuditEvent(currentUser.uid, 'SECURITY_Q_FAILED', 'Wrong security question answer');
+      return showAlert(alert2, 'Incorrect answer. Please try again.', 'error');
+    }
+
+    await logAuditEvent(currentUser.uid, 'SECURITY_Q_PASSED', 'Security question verified');
+
+    if (userData.otpEnabled !== false) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span> Sending OTP...';
+      await sendOTP();
+      goStep(3);
+      btn.disabled = false;
+      btn.textContent = 'Verify Answer';
+    } else {
+      await completeLogin();
+    }
+  });
+
+  // ── Send OTP ──
+  async function sendOTP() {
+    currentOTP = generateOTP();
+    // Store OTP in Firestore with expiry
+    await db.collection('users').doc(currentUser.uid).update({
+      pendingOTP: currentOTP,
+      otpExpiry: Date.now() + 5 * 60 * 1000 // 5 minutes
+    });
+    await sendOTPEmail(currentUser.email, currentOTP, userData.displayUsername);
+    await logAuditEvent(currentUser.uid, 'OTP_SENT', 'OTP dispatched to email');
+    startResendTimer();
+  }
+
+  // Resend OTP
+  document.getElementById('resendOtp').addEventListener('click', async () => {
+    showAlert(document.getElementById('alertBox3'), 'Sending new OTP...', 'info');
+    await sendOTP();
+    showAlert(document.getElementById('alertBox3'), 'New OTP sent to your email.', 'success');
+  });
+
+  // ── STEP 3: Verify OTP ──
+  document.getElementById('verifyOtpBtn').addEventListener('click', async () => {
+    const enteredOTP = getOTPValue();
+    const btn = document.getElementById('verifyOtpBtn');
+    const alert3 = document.getElementById('alertBox3');
+
+    if (enteredOTP.length !== 6) return showAlert(alert3, 'Enter all 6 digits.', 'error');
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> Verifying...';
+
+    // Re-fetch user data for latest OTP
+    const doc = await db.collection('users').doc(currentUser.uid).get();
+    const latest = doc.data();
+
+    if (!latest.pendingOTP || !latest.otpExpiry) {
+      showAlert(alert3, 'OTP expired. Please request a new one.', 'error');
+      btn.disabled = false; btn.textContent = 'Verify Identity';
+      return;
+    }
+    if (Date.now() > latest.otpExpiry) {
+      showAlert(alert3, 'OTP expired. Please request a new one.', 'error');
+      btn.disabled = false; btn.textContent = 'Verify Identity';
+      return;
+    }
+    if (enteredOTP !== latest.pendingOTP) {
+      await logAuditEvent(currentUser.uid, 'OTP_FAILED', 'Invalid OTP entered');
+      showAlert(alert3, 'Incorrect OTP. Please try again.', 'error');
+      btn.disabled = false; btn.textContent = 'Verify Identity';
+      return;
+    }
+
+    // Clear OTP
+    await db.collection('users').doc(currentUser.uid).update({
+      pendingOTP: firebase.firestore.FieldValue.delete(),
+      otpExpiry: firebase.firestore.FieldValue.delete()
+    });
+
+    await logAuditEvent(currentUser.uid, 'OTP_VERIFIED', 'OTP verified successfully');
+    await completeLogin();
+  });
+
+  // ── Complete Login ──
+  async function completeLogin() {
+    await logAuditEvent(currentUser.uid, 'LOGIN_SUCCESS', `Login from ${getDeviceInfo()}`);
+    await recordSession(currentUser.uid);
+    await db.collection('users').doc(currentUser.uid).update({
+      lastLogin: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    const doc = await db.collection('users').doc(currentUser.uid).get();
+    const data = doc.data();
+
+    if (data.forcePasswordReset) {
+      window.location.href = 'user-dashboard.html?resetRequired=1';
+    } else if (data.role === 'admin') {
+      window.location.href = 'admin-dashboard.html';
+    } else {
+      window.location.href = 'user-dashboard.html';
+    }
+  }
+</script>
+</body>
+</html>
